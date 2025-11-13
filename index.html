@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ampere - Accesorios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ampere-red: #E41E26;
+      --white: #FFFFFF;
+      --black: #1C1C1C;
+      --muted: #F7F7F7;
+      --radius: 12px;
+      --max-width: 1200px;
+      --shadow: 0 6px 18px rgba(28,28,28,0.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;color:var(--black);background:var(--white);overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+
+    /* Particle background canvas */
+    #bg-canvas{position:fixed;inset:0;z-index:-1;pointer-events:none}
+
+    /* Layout container */
+    .container{max-width:var(--max-width);margin:0 auto;padding:0 20px}
+
+    /* Header */
+    header{background:rgba(255,255,255,0.85);backdrop-filter:blur(6px);position:sticky;top:0;z-index:60;border-bottom:1px solid rgba(0,0,0,0.04)}
+    .nav{display:flex;align-items:center;justify-content:space-between;height:72px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .brand img{width:46px;height:46px;border-radius:8px;object-fit:contain}
+    .brand h1{font-family:Montserrat, sans-serif;font-size:20px;margin:0;color:var(--ampere-red);text-transform:uppercase}
+    .slogan{font-size:12px;color:#666;margin-left:6px}
+
+    .menu{display:flex;gap:20px;align-items:center}
+    .menu a{padding:8px 12px;border-radius:8px;font-weight:600}
+    .menu a:hover{background:#fff5f5}
+
+    .icons{display:flex;gap:10px;align-items:center}
+    .icon-btn{background:transparent;border:0;padding:8px;border-radius:8px;cursor:pointer}
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1fr 520px;gap:40px;align-items:center;padding:56px 0}
+    .hero .left{padding-right:8px}
+    .eyebrow{display:inline-block;background:var(--ampere-red);color:var(--white);padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px}
+    h2{font-family:Montserrat, sans-serif;font-size:40px;margin:16px 0 12px;line-height:1.05}
+    p.lead{color:#444;margin:0 0 20px}
+    .cta{display:flex;gap:12px}
+    .btn{padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer;border:0;transition:transform .12s ease,box-shadow .12s ease}
+    .btn.primary{background:var(--ampere-red);color:var(--white);box-shadow:0 8px 24px rgba(228,30,38,0.12)}
+    .btn.primary:hover{transform:translateY(-3px)}
+    .btn.ghost{background:transparent;border:2px solid #eee}
+
+    .hero .mock{background:var(--muted);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+    .mock img{border-radius:12px}
+
+    /* Features */
+    .features{display:flex;gap:18px;margin:28px 0}
+    .feature{flex:1;background:#fff;border-radius:12px;padding:16px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow)}
+
+    /* Products grid */
+    .section{padding:36px 0}
+    .section h3{font-family:Montserrat;font-size:22px;margin:0 0 18px}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+    .card{background:var(--white);border-radius:14px;padding:14px;border:1px solid #f0f0f0;transition:transform .18s ease,box-shadow .18s ease,opacity .4s ease;opacity:0;transform:translateY(10px)}
+    .card.visible{opacity:1;transform:none}
+    .card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+    .card .img-wrap{height:160px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#fff,#fafafa);border-radius:10px;margin-bottom:12px}
+    .card h4{font-family:Montserrat;font-size:15px;margin:0 0 8px}
+    .price{font-weight:700;color:var(--ampere-red);}
+    .card .meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .badge{background:#fff5f5;color:var(--ampere-red);padding:6px 8px;border-radius:999px;font-weight:700;font-size:12px}
+
+    /* Responsive */
+    @media (max-width: 1000px){
+      .hero{grid-template-columns:1fr;}
+      .grid{grid-template-columns:repeat(2,1fr)}
+      .container{padding:0 16px}
+    }
+    @media (max-width: 600px){
+      .grid{grid-template-columns:1fr}
+      .nav{height:64px}
+      .brand h1{font-size:18px}
+      h2{font-size:28px}
+    }
+
+    /* Footer */
+    footer{background:#fafafa;padding:28px 0;border-top:1px solid #eee;margin-top:40px}
+    .footer-grid{display:flex;gap:24px;flex-wrap:wrap}
+    .footer-grid > div{flex:1;min-width:200px}
+
+    /* Product modal & cart */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:120}
+    .modal{background:var(--white);width:min(920px,96%);border-radius:14px;padding:20px;display:flex;gap:20px}
+    .modal .left{flex:1}
+    .modal .right{width:340px}
+    .close{position:absolute;right:16px;top:16px;border:0;background:transparent;cursor:pointer;font-size:20px}
+
+    .cart-drawer{position:fixed;right:0;top:0;height:100%;width:360px;background:var(--white);box-shadow:-12px 0 40px rgba(0,0,0,0.12);transform:translateX(110%);transition:transform .28s ease;z-index:130;padding:20px;display:flex;flex-direction:column}
+    .cart-drawer.open{transform:translateX(0)}
+    .cart-item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #f3f3f3}
+
+    /* small utils */
+    .muted{color:#777;font-size:14px}
+    .text-right{text-align:right}
+    .chip{display:inline-block;padding:6px 8px;border-radius:999px;background:#fff5f5;color:var(--ampere-red);font-weight:700}
+
+    /* Contact form */
+    form.contact{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    form.contact .full{grid-column:1/-1}
+    input,textarea,select{width:100%;padding:12px;border-radius:8px;border:1px solid #e6e6e6}
+    textarea{min-height:110px;resize:vertical}
+
+    /* Coupon box */
+    .coupon-cta{background:#fff;padding:14px;border-radius:12px;display:flex;gap:10px;align-items:center}
+
+    /* review popup */
+    .review-box{background:var(--white);padding:20px;border-radius:12px;max-width:560px;margin:0 auto}
+
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <img src="assets/logo-amper.jpg" alt="Logo Ampere" />
+        <div>
+          <h1>Ampere</h1>
+          <div class="slogan">Energía que impulsa tu mundo</div>
+        </div>
+      </div>
+      <nav class="menu">
+        <a href="#home">Inicio</a>
+        <a href="#products">Productos</a>
+        <a href="#offers">Ofertas</a>
+        <a href="#about">Nosotros</a>
+        <a href="#blog">Blog</a>
+        <a href="#contact">Contacto</a>
+      </nav>
+      <div class="icons">
+        <button class="icon-btn" id="searchBtn" aria-label="Buscar">🔍</button>
+        <button class="icon-btn" id="cartBtn" aria-label="Carrito">🛒 <span id="cartCount" style="font-weight:700;margin-left:6px">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="home">
+    <section class="hero">
+      <div class="left">
+        <span class="eyebrow">NUEVO</span>
+        <h2>Accesorios premium para tu ecosistema Apple</h2>
+        <p class="lead">Cargadores, audífonos y cables diseñados para funcionar perfecto con tus dispositivos. Calidad, garantía y estilo en cada producto.</p>
+        <div class="cta">
+          <button class="btn primary" onclick="scrollToSection('products')">Ver Productos</button>
+          <button class="btn ghost" onclick="scrollToSection('about')">Conócenos</button>
+        </div>
+        <div class="features">
+          <div class="feature"><div style="font-size:22px">🚀</div><div><strong>Envíos rápidos</strong><div class="muted">En 24-72 horas</div></div></div>
+          <div class="feature"><div style="font-size:22px">🔒</div><div><strong>Pagos seguros</strong><div class="muted">Varios métodos</div></div></div>
+          <div class="feature"><div style="font-size:22px">🛠️</div><div><strong>Garantía</strong><div class="muted">3 semanas (con caja y certificado intactos)</div></div></div>
+        </div>
+      </div>
+      <div class="mock">
+        <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="Imagen hero" />
+      </div>
+    </section>
+
+    <section class="section" id="products">
+      <h3>Productos destacados</h3>
+      <div class="grid" id="productsGrid">
+        <!-- Productos se inyectan desde JS -->
+      </div>
+    </section>
+
+    <section class="section" id="offers">
+      <h3>Ofertas y combos</h3>
+      <div style="display:flex;gap:18px;align-items:stretch;flex-wrap:wrap">
+        <div style="flex:1;min-width:260px;background:linear-gradient(90deg, rgba(0,0,0,0.03), rgba(0,0,0,0.01));padding:20px;border-radius:12px">
+          <h4 style="margin-top:0">Descuentos por cantidad</h4>
+          <p class="muted">Llévate 2 productos y obtén <strong>6% de descuento</strong>. Si compras 3 o más productos, obtén <strong>10% de descuento</strong>.</p>
+          <div style="margin-top:12px"><span class="chip">-6% / -10%</span></div>
+        </div>
+        <div style="flex:1;min-width:260px;background:#fff;padding:20px;border-radius:12px;border:1px solid #f0f0f0">
+          <h4 style="margin-top:0">Cupón por suscripción</h4>
+          <p class="muted">Regístrate con correo para recibir un cupón del <strong>10% de descuento</strong> (válido una sola vez).</p>
+          <div style="margin-top:12px" class="coupon-cta">
+            <input id="couponEmail" type="email" placeholder="Tu correo" style="flex:1;padding:10px;border-radius:8px;border:1px solid #e6e6e6" />
+            <button class="btn primary" id="getCouponBtn">Obtener cupón</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <h3>Nosotros</h3>
+      <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+        <div style="flex:1;min-width:300px">
+          <p>Ampere nace en San Cristóbal, Venezuela, con la misión de ofrecer accesorios confiables y estéticos para usuarios Apple. Nuestro enfoque combina calidad técnica, soporte al cliente y diseño cuidado.</p>
+          <ul class="muted">
+            <li>Materiales premium</li>
+            <li>Garantía de 3 semanas (con caja y certificado intactos)</li>
+            <li>Soporte técnico dedicado</li>
+          </ul>
+        </div>
+        <div style="flex:1;min-width:220px;background:var(--muted);padding:16px;border-radius:12px">
+          <strong>Nuestra visión</strong>
+          <p class="muted">Ser la marca de referencia en accesorios Apple en América Latina.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="blog">
+      <h3>Últimos artículos</h3>
+      <div style="display:flex;gap:18px;flex-wrap:wrap">
+        <article style="flex:1;min-width:260px;background:#fff;border-radius:10px;padding:12px;border:1px solid #f3f3f3">
+          <h4 style="margin:0 0 8px">Cómo elegir el cargador ideal para tu iPhone</h4>
+          <p class="muted">Conoce la potencia adecuada y por qué importa la certificación.</p>
+        </article>
+        <article style="flex:1;min-width:260px;background:#fff;border-radius:10px;padding:12px;border:1px solid #f3f3f3">
+          <h4 style="margin:0 0 8px">Ventajas de los cables trenzados</h4>
+          <p class="muted">Mayor durabilidad y mejor agarre para tu día a día.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <h3>Contacto</h3>
+      <div style="display:flex;gap:18px;flex-wrap:wrap">
+        <div style="flex:1;min-width:320px">
+          <form class="contact" onsubmit="event.preventDefault();sendContactForm()">
+            <input id="cname" type="text" placeholder="Nombre" required />
+            <input id="cemail" type="email" placeholder="Correo" required />
+            <input class="full" id="csubject" type="text" placeholder="Asunto" />
+            <textarea class="full" id="cmessage" placeholder="Mensaje"></textarea>
+            <button class="btn primary full" type="submit">Enviar mensaje</button>
+          </form>
+        </div>
+        <div style="flex:1;min-width:240px">
+          <p><strong>Soporte:</strong></p>
+          <p class="muted">WhatsApp: +58 4147342565</p>
+          <p class="muted">Correo: AMPERE_VZLA@GMAIL.COM</p>
+          <p class="muted">Instagram: @AMPERE_VZLA</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img src="assets/logo-amper.jpg" alt="Logo Ampere" style="width:72px;border-radius:8px" />
+          <p class="muted">Ampere - Accesorios y tecnología. Calidad y garantía.</p>
+        </div>
+        <div>
+          <h4 style="margin-top:0">Enlaces</h4>
+          <nav style="display:flex;flex-direction:column;gap:6px">
+            <a href="#products">Productos</a>
+            <a href="#offers">Ofertas</a>
+            <a href="#contact">Contacto</a>
+          </nav>
+        </div>
+        <div>
+          <h4 style="margin-top:0">Síguenos</h4>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <a href="#">Instagram</a>
+            <a href="#">TikTok</a>
+            <a href="#">Facebook</a>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:18px;text-align:center;color:#999;font-size:13px">© 2025 Ampere. Todos los derechos reservados.</div>
+    </div>
+  </footer>
+
+  <!-- Modal & Cart -->
+  <div class="overlay" id="overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="close" id="closeModal">✖</button>
+      <div class="left">
+        <div style="height:320px;background:var(--muted);border-radius:10px;display:flex;align-items:center;justify-content:center" id="modalImage">Imagen</div>
+      </div>
+      <div class="right">
+        <h3 id="modalTitle">Producto</h3>
+        <p class="muted" id="modalDesc">Descripción breve del producto.</p>
+        <div style="margin:12px 0"><strong id="modalPrice">$0.00</strong></div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">
+          <label style="font-weight:700">Cantidad</label>
+          <input type="number" id="modalQty" value="1" min="1" style="width:80px;padding:8px;border-radius:8px;border:1px solid #eee" />
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn primary" id="addToCartBtn">Añadir al carrito</button>
+          <button class="btn ghost" id="buyNowBtn">Comprar ahora</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0">Tu carrito</h3>
+      <button class="close" id="closeCart">✖</button>
+    </div>
+    <div id="cartItems" style="flex:1;overflow:auto;padding-right:6px"></div>
+    <div style="border-top:1px solid #f3f3f3;padding-top:12px;margin-top:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div class="muted">Subtotal</div><div id="cartSubtotal">$0.00</div></div>
+      <button class="btn primary" style="width:100%;padding:14px;margin-bottom:8px" id="checkoutBtn">Proceder al pedido (WhatsApp)</button>
+      <button class="btn ghost" style="width:100%" id="clearCartBtn">Vaciar carrito</button>
+    </div>
+  </aside>
+
+  <!-- Review popup -->
+  <div class="overlay" id="reviewOverlay">
+    <div class="review-box" role="dialog" aria-modal="true" style="position:relative">
+      <button class="close" onclick="closeReview()">✖</button>
+      <h3>Déjanos tu reseña</h3>
+      <textarea id="reviewText" placeholder="¿Qué te pareció tu compra?" style="width:100%;padding:12px;border-radius:8px;border:1px solid #e6e6e6;margin-bottom:12px"></textarea>
+      <button class="btn primary" onclick="submitReview()">Enviar reseña</button>
+    </div>
+  </div>
+
+  <script>
+    // Catálogo real (según tu lista)
+    const PRODUCTS = [
+      {id:1,name:'MAGSAFE 20W',price:10.00,tag:'Nuevo'},
+      {id:2,name:'CARGADOR USB-C A LIGHNING',price:8.00,tag:'Popular'},
+      {id:3,name:'AIRPODS PRO',price:20.00,tag:'Top'}
+    ];
+
+    // State
+    let CART = [];
+    let COUPON = null; // {code,discount}
+
+    // Render productos
+    const grid = document.getElementById('productsGrid');
+    function renderProducts(){
+      grid.innerHTML = '';
+      PRODUCTS.forEach(p=>{
+        const card = document.createElement('div');card.className='card';
+        card.setAttribute('data-id',p.id);
+        card.innerHTML = `
+          <div class="img-wrap"><img src="https://via.placeholder.com/260x160?text=${encodeURIComponent(p.name)}" alt="${p.name}"/></div>
+          <h4>${p.name}</h4>
+          <div class="meta"><div class="price">$${p.price.toFixed(2)}</div><div class="badge">${p.tag}</div></div>
+          <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+            <button class="btn primary" onclick="openModal(${p.id})">Ver</button>
+            <button class="btn ghost" onclick="addToCart(${p.id},1)">Añadir</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      })
+      initReveal();
+    }
+
+    // Modal
+    const overlay = document.getElementById('overlay');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalPrice = document.getElementById('modalPrice');
+    const modalQty = document.getElementById('modalQty');
+    const modalImage = document.getElementById('modalImage');
+    let currentProduct = null;
+
+    function openModal(id){
+      const p = PRODUCTS.find(x=>x.id===id); currentProduct = p;
+      modalTitle.textContent = p.name;
+      modalDesc.textContent = 'Accesorio compatible, materiales premium.';
+      modalPrice.textContent = '$'+p.price.toFixed(2);
+      modalQty.value = 1;
+      modalImage.innerHTML = `<img src="https://via.placeholder.com/480x320?text=${encodeURIComponent(p.name)}" alt="${p.name}" style="width:100%;height:auto;border-radius:8px">`;
+      overlay.style.display='flex';
+    }
+    document.getElementById('closeModal').addEventListener('click',()=>overlay.style.display='none');
+    overlay.addEventListener('click',(e)=>{ if(e.target===overlay) overlay.style.display='none' });
+
+    // Cart functions
+    function addToCart(id,qty){
+      const p = PRODUCTS.find(x=>x.id===id);
+      const found = CART.find(c=>c.id===id);
+      if(found) found.qty += qty; else CART.push({id:p.id,name:p.name,price:p.price,qty:qty});
+      updateCartUI();
+      showCart();
+    }
+
+    function updateCartUI(){
+      const cartItemsEl = document.getElementById('cartItems');
+      const cartCount = document.getElementById('cartCount');
+      const cartSubtotal = document.getElementById('cartSubtotal');
+      cartItemsEl.innerHTML = '';
+      let subtotal = 0; let totalCount = 0;
+      CART.forEach(item=>{
+        subtotal += item.price*item.qty; totalCount += item.qty;
+        const div = document.createElement('div'); div.className='cart-item';
+        div.innerHTML = `
+          <div style="width:68px;height:68px;background:var(--muted);border-radius:8px;display:flex;align-items:center;justify-content:center">Img</div>
+          <div style="flex:1"><div style="font-weight:700">${item.name}</div><div class="muted">$${item.price.toFixed(2)} x ${item.qty}</div></div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+            <button class="btn" style="padding:6px 8px" onclick="changeQty(${item.id},1)">+</button>
+            <button class="btn" style="padding:6px 8px" onclick="changeQty(${item.id},-1)">-</button>
+          </div>
+        `;
+        cartItemsEl.appendChild(div);
+      })
+
+      // apply quantity discount
+      const qtyDiscount = computeQuantityDiscount();
+      let subtotalAfterQty = subtotal * (1 - qtyDiscount);
+
+      // apply coupon if exists
+      let couponDiscount = 0;
+      if(COUPON && COUPON.discount){ couponDiscount = COUPON.discount/100; subtotalAfterQty = subtotalAfterQty * (1 - couponDiscount); }
+
+      cartSubtotal.textContent = '$'+subtotalAfterQty.toFixed(2);
+      cartCount.textContent = totalCount;
+    }
+
+    function computeQuantityDiscount(){
+      const totalItems = CART.reduce((s,i)=>s+i.qty,0);
+      if(totalItems>=3) return 0.10; // 10%
+      if(totalItems===2) return 0.06; // 6%
+      return 0;
+    }
+
+    function changeQty(id,delta){
+      const item = CART.find(c=>c.id===id); if(!item) return; item.qty += delta; if(item.qty<=0) CART = CART.filter(c=>c.id!==id); updateCartUI(); }
+
+    function showCart(){ document.getElementById('cartDrawer').classList.add('open'); }
+    function hideCart(){ document.getElementById('cartDrawer').classList.remove('open'); }
+    document.getElementById('cartBtn').addEventListener('click',()=>{ showCart(); });
+    document.getElementById('closeCart').addEventListener('click',hideCart);
+    document.getElementById('clearCart').addEventListener('click',()=>{ CART=[]; updateCartUI(); });
+
+    // Checkout -> redirect to WhatsApp with pre-order message
+    document.getElementById('checkoutBtn').addEventListener('click',()=>{
+      if(CART.length===0){ alert('Tu carrito está vacío. Añade productos antes de proceder.'); return; }
+      const subtotal = CART.reduce((s,i)=>s + i.price*i.qty,0);
+      const qtyDiscount = computeQuantityDiscount();
+      let subtotalAfterQty = subtotal * (1 - qtyDiscount);
+      let couponText = '';
+      if(COUPON && COUPON.discount){ subtotalAfterQty = subtotalAfterQty * (1 - COUPON.discount/100); couponText = `\nCupón aplicado: ${COUPON.code} (${COUPON.discount}% off)`; }
+
+      let itemsText = CART.map(i=>`${i.qty} x ${i.name} ($${i.price.toFixed(2)})`).join(' \n');
+      let discountText = qtyDiscount>0 ? `Descuento por cantidad: ${Math.round(qtyDiscount*100)}%\n` : '';
+      const message = `Hola Ampere, quiero pre-ordenar estos productos:%0A${encodeURIComponent(itemsText)}%0A%0ASubtotal: $${subtotal.toFixed(2)}%0A${discountText}${couponText}%0A%0ATotal a pagar: $${subtotalAfterQty.toFixed(2)}%0A%0ANombre:%0ACorreo:%0ATeléfono:`;
+
+      const phone = '+584147342565';
+      const waUrl = `https://wa.me/${phone.replace(/\D/g,'')}?text=${message}`;
+      window.open(waUrl,'_blank');
+    });
+
+    // Contact form sends message to WhatsApp (personalized)
+    function sendContactForm(){
+      const name = document.getElementById('cname').value;
+      const email = document.getElementById('cemail').value;
+      const subject = document.getElementById('csubject').value;
+      const message = document.getElementById('cmessage').value;
+      const text = `Contacto desde web:\nNombre: ${name}\nEmail: ${email}\nAsunto: ${subject}\nMensaje: ${message}`;
+      const phone = '+584147342565';
+      const waUrl = `https://wa.me/${phone.replace(/\D/g,'')}?text=${encodeURIComponent(text)}`;
+      window.open(waUrl,'_blank');
+    }
+
+    // Coupon subscription
+    document.getElementById('getCouponBtn').addEventListener('click',()=>{
+      const email = document.getElementById('couponEmail').value.trim();
+      if(!email || !email.includes('@')){ alert('Ingresa un correo válido'); return; }
+      const code = 'AMP10-' + Math.random().toString(36).substring(2,7).toUpperCase();
+      COUPON = {code:code,discount:10,email:email};
+      localStorage.setItem('ampere_coupon',JSON.stringify(COUPON));
+      alert(`Gracias! Tu cupón es ${code} — 10% de descuento aplicado en el carrito.`);
+      updateCartUI();
+    });
+
+    // Reviews after checkout (simulate trigger: when user returns from WhatsApp?)
+    function openReview(){ document.getElementById('reviewOverlay').style.display = 'flex'; }
+    function closeReview(){ document.getElementById('reviewOverlay').style.display = 'none'; }
+    function submitReview(){ const text = document.getElementById('reviewText').value.trim(); if(!text){ alert('Escribe una reseña.'); return; } alert('Gracias por tu reseña!'); closeReview(); }
+
+    // Small utilities
+    function scrollToSection(id){ document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+
+    // Reveal on scroll
+    function initReveal(){
+      const observer = new IntersectionObserver((entries)=>{
+        entries.forEach(entry=>{
+          if(entry.isIntersecting) entry.target.classList.add('visible');
+        });
+      },{threshold:0.12});
+      document.querySelectorAll('.card').forEach(el=>observer.observe(el));
+    }
+
+    // Particle background (minimalist)
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let w, h, particles = [];
+    function resize(){ w=canvas.width = window.innerWidth; h=canvas.height = window.innerHeight; }
+    window.addEventListener('resize',resize);
+    function initParticles(){ particles = []; const count = Math.round((w*h)/90000); for(let i=0;i<count;i++){ particles.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-0.5)*0.3,vy:(Math.random()-0.5)*0.3,r:Math.random()*1.6+0.6,alpha:0.6+Math.random()*0.4}); } }
+    function loop(){ ctx.clearRect(0,0,w,h); for(const p of particles){ p.x += p.vx; p.y += p.vy; if(p.x<0) p.x=w; if(p.x>w) p.x=0; if(p.y<0) p.y=h; if(p.y>h) p.y=0; ctx.beginPath(); ctx.globalAlpha = p.alpha; ctx.fillStyle = '#dcdcdc'; ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); }
+      requestAnimationFrame(loop);
+    }
+    resize(); initParticles(); loop();
+
+    // Initialize
+    renderProducts(); updateCartUI();
+
+    // Load coupon from localStorage
+    (function(){ const saved = localStorage.getItem('ampere_coupon'); if(saved){ COUPON = JSON.parse(saved); } })();
+
+  </script>
+</body>
+</html>
